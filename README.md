@@ -1,25 +1,27 @@
+---
+title: Email Triage OpenEnv
+emoji: 📧
+colorFrom: blue
+colorTo: green
+sdk: docker
+app_file: server.py
+pinned: false
+---
+
 # Email Triage OpenEnv
 
-## Overview
-Simulates real-world email triage workflow for AI agents.
+A real-world OpenEnv environment simulating email classification and prioritization.
 
 ## Tasks
-- Easy: classification
-- Medium: classification + priority
-- Hard: full triage (label + priority + action)
+- Easy: Basic spam detection
+- Medium: Priority classification
+- Hard: Phishing + escalation decisions
 
-## Action Space
-- label: spam | important | normal
-- priority: float [0,1]
-- action: archive | respond | escalate
+## API
+- POST /reset
+- POST /step
 
-## Reward
-Dense reward based on:
-- classification accuracy
-- priority estimation
-- correct action
-
-## Run
-```bash
-docker build -t email-env .
-docker run email-env
+## Tech
+- FastAPI
+- OpenEnv
+- Docker

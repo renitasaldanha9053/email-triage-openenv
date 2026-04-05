@@ -1,0 +1,19 @@
+name: email-triage-openenv
+version: 1.0.0
+
+observation_space:
+  type: object
+
+action_space:
+  label: [spam, important, normal]
+  priority: float [0,1]
+  action: [archive, respond, escalate]
+
+tasks:
+  - easy
+  - medium
+  - hard
+
+reward:
+  type: dense
+  range: [0, 1]

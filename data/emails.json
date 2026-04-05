@@ -1,0 +1,102 @@
+[
+  {
+    "email_id": "e1",
+    "subject": "Urgent: Account Suspended",
+    "body": "Click here to restore access immediately",
+    "sender": "security@fakebank.com",
+    "timestamp": "2026-04-01",
+    "label": "spam",
+    "priority": 0.9,
+    "action": "escalate"
+  },
+  {
+    "email_id": "e2",
+    "subject": "Meeting rescheduled",
+    "body": "Team meeting moved to 4 PM",
+    "sender": "manager@company.com",
+    "timestamp": "2026-04-01",
+    "label": "important",
+    "priority": 0.7,
+    "action": "respond"
+  },
+  {
+    "email_id": "e3",
+    "subject": "Win a free iPhone",
+    "body": "Congratulations! Click to claim your prize",
+    "sender": "promo@scam.com",
+    "timestamp": "2026-04-02",
+    "label": "spam",
+    "priority": 0.8,
+    "action": "archive"
+  },
+  {
+    "email_id": "e4",
+    "subject": "Weekly newsletter",
+    "body": "Here’s your weekly update",
+    "sender": "newsletter@service.com",
+    "timestamp": "2026-04-02",
+    "label": "normal",
+    "priority": 0.3,
+    "action": "archive"
+  },
+  {
+    "email_id": "e5",
+    "subject": "Client escalation issue",
+    "body": "Client reported outage. Immediate attention needed",
+    "sender": "support@company.com",
+    "timestamp": "2026-04-03",
+    "label": "important",
+    "priority": 0.95,
+    "action": "escalate"
+  },
+  {
+    "email_id": "e6",
+    "subject": "Password reset request",
+    "body": "Reset your password here",
+    "sender": "no-reply@service.com",
+    "timestamp": "2026-04-03",
+    "label": "important",
+    "priority": 0.6,
+    "action": "respond"
+  },
+  {
+    "email_id": "e7",
+    "subject": "Limited time offer",
+    "body": "Huge discounts on electronics",
+    "sender": "ads@spamstore.com",
+    "timestamp": "2026-04-03",
+    "label": "spam",
+    "priority": 0.5,
+    "action": "archive"
+  },
+  {
+    "email_id": "e8",
+    "subject": "Invoice for last month",
+    "body": "Please find attached invoice",
+    "sender": "billing@vendor.com",
+    "timestamp": "2026-04-04",
+    "label": "important",
+    "priority": 0.75,
+    "action": "respond"
+  },
+  {
+    "email_id": "e9",
+    "subject": "Lunch plans",
+    "body": "Are we still on for lunch?",
+    "sender": "friend@gmail.com",
+    "timestamp": "2026-04-04",
+    "label": "normal",
+    "priority": 0.2,
+    "action": "respond"
+  },
+  {
+    "email_id": "e10",
+    "subject": "Security alert",
+    "body": "Suspicious login detected",
+    "sender": "alerts@bank.com",
+    "timestamp": "2026-04-05",
+    "label": "important",
+    "priority": 0.9,
+    "action": "escalate"
+  }
+]

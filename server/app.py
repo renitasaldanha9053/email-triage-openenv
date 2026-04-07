@@ -1,29 +1,38 @@
 from fastapi import FastAPI
-from server.env import EmailTriageEnv
 import json
-
+import os
+from server.env import EmailTriageEnv
 app = FastAPI()
-
-with open("data/emails.json") as f:
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_PATH = os.path.join(BASE_DIR, "..", "data", "emails.json")
+with open(DATA_PATH) as f:
     emails = json.load(f)
-
 env = EmailTriageEnv(emails)
+
+
+@app.get("/")
+def health():
+    return {"status": "running"}
+
 
 @app.post("/reset")
 async def reset():
     result = await env.reset()
+
     return {
         "status": "ok",
         "task": env.task_name,
-        "observation": result.observation.dict()
+        "observation": result["observation"]
     }
+
 
 @app.post("/step")
 async def step(action: dict):
     result = await env.step(action)
+
     return {
-        "observation": result.observation.dict(),
-        "reward": result.reward,
-        "done": result.done,
-        "info": result.info
+        "observation": result["observation"],
+        "reward": result["reward"],
+        "done": result["done"],
+        "info": result["info"]
     }

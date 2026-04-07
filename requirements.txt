@@ -1,6 +1,6 @@
 uv
 openai
-pydantic
+pydantic>=2.0
 fastapi
-uvicorn
+uvicorn[standard]
 openenv-core

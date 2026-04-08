@@ -1,4 +1,4 @@
-name: email-triage-openenv
+id: email-triage-openenv
 version: 1.0.0
 
 observation_space:
@@ -10,9 +10,17 @@ action_space:
   action: [archive, respond, escalate]
 
 tasks:
-  - easy
-  - medium
-  - hard
+  - name: easy
+    description: Basic email classification
+    grader: true
+
+  - name: medium
+    description: Intermediate email classification
+    grader: true
+
+  - name: hard
+    description: Complex email classification
+    grader: true
 
 reward:
   type: dense

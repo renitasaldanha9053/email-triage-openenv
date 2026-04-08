@@ -1,14 +1,31 @@
+from pydantic import BaseModel
 import random
 
 
-class EmailTriageEnv:
-    """
-    FINAL CLEAN INTERFACE:
-    - matches inference.py expectation
-    - supports task_name in constructor
-    - no schema drift
-    """
+# -------------------------
+# TYPES (CRITICAL)
+# -------------------------
 
+class Observation(BaseModel):
+    email_id: str
+    subject: str
+    body: str
+    sender: str
+    timestamp: str
+
+
+class StepResult(BaseModel):
+    observation: Observation | None
+    reward: float
+    done: bool
+    info: dict = {}
+
+
+# -------------------------
+# ENV
+# -------------------------
+
+class EmailTriageEnv:
     def __init__(self, emails, task_name="easy"):
         self.all_emails = emails
         self.task_name = task_name
@@ -16,8 +33,6 @@ class EmailTriageEnv:
         self.current_index = 0
         self.emails = self._select_emails()
 
-    # -------------------------
-    # TASK SELECTION
     # -------------------------
     def _select_emails(self):
         if self.task_name == "easy":
@@ -32,20 +47,18 @@ class EmailTriageEnv:
         raise ValueError(f"Unknown task: {self.task_name}")
 
     # -------------------------
-    # RESET
-    # -------------------------
     async def reset(self):
         self.current_index = 0
 
-        return {
-            "observation": self._obs(),
-            "reward": 0.0,
-            "done": False,
-            "info": {"task": self.task_name}
-        }
+        email = self.emails[self.current_index]
 
-    # -------------------------
-    # STEP
+        return StepResult(
+            observation=self._to_obs(email),
+            reward=0.0,
+            done=False,
+            info={"task": self.task_name}
+        )
+
     # -------------------------
     async def step(self, action):
         email = self.emails[self.current_index]
@@ -55,33 +68,31 @@ class EmailTriageEnv:
         self.current_index += 1
         done = self.current_index >= len(self.emails)
 
-        return {
-            "observation": None if done else self._obs(),
-            "reward": reward,
-            "done": done,
-            "info": {}
-        }
+        next_obs = None if done else self._to_obs(self.emails[self.current_index])
+
+        return StepResult(
+            observation=next_obs,
+            reward=reward,
+            done=done,
+            info={}
+        )
 
     # -------------------------
-    # OBSERVATION
-    # -------------------------
-    def _obs(self):
-        email = self.emails[self.current_index]
+    def _to_obs(self, email):
+        return Observation(
+            email_id=email.get("email_id"),
+            subject=email.get("subject"),
+            body=email.get("body"),
+            sender=email.get("sender"),
+            timestamp=email.get("timestamp")
+        )
 
-        return {
-            "email_id": email.get("email_id"),
-            "subject": email.get("subject"),
-            "body": email.get("body"),
-            "sender": email.get("sender"),
-            "timestamp": email.get("timestamp")
-        }
-
-    # -------------------------
-    # GRADER
     # -------------------------
     def _grade(self, email, action):
         correct = email.get("label")
-        pred = (action or {}).get("label", "")
+
+        # FIX: handle Pydantic object properly
+        pred = getattr(action, "label", "")
 
         if pred == correct:
             return 1.0
@@ -90,3 +101,8 @@ class EmailTriageEnv:
             return 0.5
 
         return 0.0
+
+    # -------------------------
+    async def close(self):
+        # required by inference
+        return

@@ -4,7 +4,7 @@ import json
 from typing import List, Optional
 from openai import OpenAI
 from models.schemas import EmailAction
-from env.email_env import EmailEnv
+from env.email_env import EmailTriageEnv
 
 API_BASE_URL = os.getenv("API_BASE_URL") or "https://router.huggingface.co/v1"
 MODEL_NAME = os.getenv("MODEL_NAME") or "Qwen/Qwen2.5-72B-Instruct"

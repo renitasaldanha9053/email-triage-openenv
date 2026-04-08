@@ -1,7 +1,7 @@
 import json
 import os
 import random
-class EmailEnv:
+class EmailTriageEnv:
     def __init__(self):
         data_path = os.path.join("data", "emails.json")
         with open(data_path, "r") as f:

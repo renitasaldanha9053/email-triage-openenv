@@ -5,23 +5,26 @@
     "body": "Click here to restore access immediately",
     "sender": "security@fakebank.com",
     "timestamp": "2026-04-01",
-    "label": "spam"
+    "label": "spam",
+    "priority": "low"
   },
   {
     "email_id": "e2",
-    "subject": "Your invoice is ready",
-    "body": "Monthly invoice attached",
+    "subject": "Monthly invoice attached",
+    "body": "Your invoice for this month is ready",
     "sender": "billing@service.com",
     "timestamp": "2026-04-01",
-    "label": "normal"
+    "label": "normal",
+    "priority": "medium"
   },
   {
     "email_id": "e3",
-    "subject": "Congratulations! You won a prize",
-    "body": "Claim your reward now",
+    "subject": "Congratulations you won!",
+    "body": "Claim your prize now",
     "sender": "promo@winbig.com",
     "timestamp": "2026-04-01",
-    "label": "spam"
+    "label": "spam",
+    "priority": "low"
   },
   {
     "email_id": "e4",
@@ -29,134 +32,151 @@
     "body": "Meeting moved to 3 PM",
     "sender": "hr@company.com",
     "timestamp": "2026-04-01",
-    "label": "important"
+    "label": "important",
+    "priority": "high"
   },
   {
     "email_id": "e5",
-    "subject": "Reset your password",
-    "body": "Use this link to reset your password",
+    "subject": "Password reset required",
+    "body": "Reset your password using this link",
     "sender": "support@service.com",
     "timestamp": "2026-04-01",
-    "label": "important"
+    "label": "important",
+    "priority": "high"
   },
   {
     "email_id": "e6",
-    "subject": "Limited time offer",
-    "body": "Buy now and save 90%",
-    "sender": "ads@marketing.com",
+    "subject": "Limited time offer 90% off",
+    "body": "Buy now and save big",
+    "sender": "ads@spam.com",
     "timestamp": "2026-04-01",
-    "label": "spam"
+    "label": "spam",
+    "priority": "low"
   },
   {
     "email_id": "e7",
-    "subject": "Project update required",
-    "body": "Please send latest status report",
+    "subject": "Project status update",
+    "body": "Please send latest update",
     "sender": "manager@company.com",
     "timestamp": "2026-04-01",
-    "label": "important"
+    "label": "important",
+    "priority": "high"
   },
   {
     "email_id": "e8",
-    "subject": "Security alert login detected",
-    "body": "New login from unknown device",
+    "subject": "Login from new device detected",
+    "body": "Was this you?",
     "sender": "security@service.com",
     "timestamp": "2026-04-01",
-    "label": "important"
+    "label": "important",
+    "priority": "high"
   },
   {
     "email_id": "e9",
-    "subject": "Cheap loans available",
-    "body": "Get instant loan approval",
+    "subject": "Instant loan approval",
+    "body": "Get money instantly",
     "sender": "loan@spam.com",
     "timestamp": "2026-04-01",
-    "label": "spam"
+    "label": "spam",
+    "priority": "low"
   },
   {
     "email_id": "e10",
     "subject": "HR policy update",
-    "body": "Updated leave policy attached",
+    "body": "Updated leave policy",
     "sender": "hr@company.com",
     "timestamp": "2026-04-01",
-    "label": "important"
+    "label": "important",
+    "priority": "high"
   },
   {
     "email_id": "e11",
-    "subject": "Lottery winner notification",
-    "body": "You have been selected",
+    "subject": "Lottery winner selected",
+    "body": "You have won a lottery",
     "sender": "lottery@fake.com",
     "timestamp": "2026-04-01",
-    "label": "spam"
+    "label": "spam",
+    "priority": "low"
   },
   {
     "email_id": "e12",
     "subject": "Weekly newsletter",
-    "body": "Your weekly updates",
+    "body": "Your weekly digest",
     "sender": "news@service.com",
     "timestamp": "2026-04-01",
-    "label": "normal"
+    "label": "normal",
+    "priority": "medium"
   },
   {
     "email_id": "e13",
-    "subject": "Payment received confirmation",
+    "subject": "Payment received",
     "body": "We received your payment",
     "sender": "billing@service.com",
     "timestamp": "2026-04-01",
-    "label": "normal"
+    "label": "normal",
+    "priority": "medium"
   },
   {
     "email_id": "e14",
-    "subject": "Urgent tax notice",
-    "body": "You owe pending taxes",
+    "subject": "Tax notice urgent",
+    "body": "Immediate tax payment required",
     "sender": "tax@fake.gov",
     "timestamp": "2026-04-01",
-    "label": "spam"
+    "label": "spam",
+    "priority": "low"
   },
   {
     "email_id": "e15",
     "subject": "Client meeting confirmation",
-    "body": "Meeting confirmed for Monday",
+    "body": "Meeting confirmed",
     "sender": "client@business.com",
     "timestamp": "2026-04-01",
-    "label": "important"
+    "label": "important",
+    "priority": "high"
   },
   {
     "email_id": "e16",
     "subject": "System maintenance notice",
-    "body": "Downtime scheduled tonight",
+    "body": "Downtime tonight",
     "sender": "it@company.com",
     "timestamp": "2026-04-01",
-    "label": "important"
+    "label": "important",
+    "priority": "high"
   },
   {
     "email_id": "e17",
-    "subject": "You are pre-approved",
-    "body": "Credit card approved instantly",
+    "subject": "Credit card approved",
+    "body": "You are pre-approved",
     "sender": "bank@spam.com",
     "timestamp": "2026-04-01",
-    "label": "spam"
+    "label": "spam",
+    "priority": "low"
   },
   {
     "email_id": "e18",
-    "subject": "Password expiry notice",
+    "subject": "Password expiry warning",
     "body": "Your password expires soon",
     "sender": "security@company.com",
     "timestamp": "2026-04-01",
-    "label": "important"
+    "label": "important",
+    "priority": "high"
   },
   {
     "email_id": "e19",
-    "subject": "Birthday greetings",
-    "body": "Happy birthday from team",
+    "subject": "Birthday wishes",
+    "body": "Happy birthday!",
     "sender": "hr@company.com",
     "timestamp": "2026-04-01",
-    "label": "normal"
+    "label": "normal",
+    "priority": "medium"
   },
   {
     "email_id": "e20",
-    "subject": "Invoice overdue warning",
-    "body": "Immediate payment required",
+    "subject": "Invoice overdue",
+    "body": "Payment required immediately",
     "sender": "billing@service.com",
     "timestamp": "2026-04-01",
-    "label": "important"
+    "label": "important",
+    "priority": "high"
   }
 ]

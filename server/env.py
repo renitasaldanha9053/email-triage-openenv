@@ -1,16 +1,16 @@
-import random
 import json
 import os
+import random
 class EmailTriageEnv:
     def __init__(self):
-        data_path = os.path.join("data", "emails.json")
-        with open(data_path, "r") as f:
+        path = os.path.join("data", "emails.json")
+        with open(path, "r") as f:
             self.all_emails = json.load(f)
-        self.task_name = "easy"
-        self.index = 0
         self.emails = []
+        self.index = 0
+        self.task = "easy"
     async def reset(self, task="easy"):
-        self.task_name = task
+        self.task = task
         self.index = 0
         if task == "easy":
             self.emails = self.all_emails[:6]
@@ -22,7 +22,7 @@ class EmailTriageEnv:
             "observation": self._obs(),
             "reward": 0.0,
             "done": False,
-            "info": {"task": self.task_name}
+            "info": {"task": self.task}
         }
     async def step(self, action):
         email = self.emails[self.index]
@@ -38,10 +38,10 @@ class EmailTriageEnv:
     def _obs(self):
         return self.emails[self.index]
     def _grade(self, email, action):
-        correct = email["label"]
-        pred = action.get("label", "")
-        if pred == correct:
+        correct_label = email.get("label")
+        predicted = action.get("label", "")
+        if predicted == correct_label:
             return 1.0
-        if correct == "important" and pred == "normal":
+        if correct_label == "important" and predicted == "normal":
             return 0.5
         return 0.0

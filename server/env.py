@@ -1,38 +1,47 @@
 import random
+import json
+import os
 class EmailTriageEnv:
-    def __init__(self, emails, task_name="hard"):
-        self.emails = emails
-        self.task_name = task_name
-        self.current_index = 0
-
-    async def reset(self):
-        self.current_index = 0
+    def __init__(self):
+        data_path = os.path.join("data", "emails.json")
+        with open(data_path, "r") as f:
+            self.all_emails = json.load(f)
+        self.task_name = "easy"
+        self.index = 0
+        self.emails = []
+    async def reset(self, task="easy"):
+        self.task_name = task
+        self.index = 0
+        if task == "easy":
+            self.emails = self.all_emails[:6]
+        elif task == "medium":
+            self.emails = self.all_emails[:12]
+        else:  # hard
+            self.emails = random.sample(self.all_emails, 15)
         return {
-            "observation": self._get_obs(),
+            "observation": self._obs(),
             "reward": 0.0,
             "done": False,
-            "info": {}
+            "info": {"task": self.task_name}
         }
-
     async def step(self, action):
-        reward = self._compute_reward(action)
-
-        self.current_index += 1
-        done = self.current_index >= len(self.emails)
-
+        email = self.emails[self.index]
+        reward = self._grade(email, action)
+        self.index += 1
+        done = self.index >= len(self.emails)
         return {
-            "observation": self._get_obs() if not done else {},
+            "observation": None if done else self._obs(),
             "reward": reward,
             "done": done,
             "info": {}
         }
-
-    def _get_obs(self):
-        return self.emails[self.current_index]
-
-    def _compute_reward(self, action):
-        if action.get("label") == "spam":
+    def _obs(self):
+        return self.emails[self.index]
+    def _grade(self, email, action):
+        correct = email["label"]
+        pred = action.get("label", "")
+        if pred == correct:
+            return 1.0
+        if correct == "important" and pred == "normal":
             return 0.5
-        elif action.get("label") == "important":
-            return 0.8
-        return 0.2
+        return 0.0

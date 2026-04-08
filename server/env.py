@@ -1,47 +1,92 @@
-import json
-import os
 import random
+
+
 class EmailTriageEnv:
-    def __init__(self):
-        path = os.path.join("data", "emails.json")
-        with open(path, "r") as f:
-            self.all_emails = json.load(f)
-        self.emails = []
+    def __init__(self, emails):
+        self.emails = emails
         self.index = 0
-        self.task = "easy"
+        self.current_email = None
+
+    # -------------------------
+    # RESET
+    # -------------------------
     async def reset(self, task="easy"):
-        self.task = task
         self.index = 0
-        if task == "easy":
-            self.emails = self.all_emails[:6]
-        elif task == "medium":
-            self.emails = self.all_emails[:12]
-        else:  # hard
-            self.emails = random.sample(self.all_emails, 15)
+
+        if not self.emails:
+            return {
+                "status": "error",
+                "message": "No emails available"
+            }
+
+        self.current_email = self.emails[self.index]
+
         return {
-            "observation": self._obs(),
-            "reward": 0.0,
-            "done": False,
-            "info": {"task": self.task}
+            "status": "ok",
+            "task": task,
+            "observation": self.current_email
         }
+
+    # -------------------------
+    # STEP
+    # -------------------------
     async def step(self, action):
-        email = self.emails[self.index]
-        reward = self._grade(email, action)
+        email = self.current_email
+
+        # Convert Pydantic object → dict safely
+        if hasattr(action, "model_dump"):
+            action_dict = action.model_dump()
+        elif isinstance(action, dict):
+            action_dict = action
+        else:
+            action_dict = {}
+
+        reward = self._grade(email, action_dict)
+
+        # Move to next email
         self.index += 1
         done = self.index >= len(self.emails)
+
+        if not done:
+            self.current_email = self.emails[self.index]
+        else:
+            self.current_email = None
+
         return {
-            "observation": None if done else self._obs(),
             "reward": reward,
             "done": done,
-            "info": {}
+            "observation": self.current_email
         }
-    def _obs(self):
-        return self.emails[self.index]
+
+    # -------------------------
+    # GRADER (CRITICAL FOR PHASE 2)
+    # -------------------------
     def _grade(self, email, action):
-        correct_label = email.get("label")
-        predicted = action.get("label", "")
-        if predicted == correct_label:
+        """
+        Reward logic:
+        - +1.0 for correct label
+        - +0.5 for partially correct (label mismatch but reasonable action)
+        - 0 otherwise
+        """
+
+        gt_label = email.get("label", "normal")
+
+        pred_label = action.get("label", "normal")
+
+        if pred_label == gt_label:
             return 1.0
-        if correct_label == "important" and predicted == "normal":
+
+        # Partial credit logic
+        if gt_label == "important" and action.get("action") in ["respond", "escalate"]:
             return 0.5
+
+        if gt_label == "spam" and action.get("action") == "archive":
+            return 0.5
+
         return 0.0
+
+    # -------------------------
+    # CLOSE
+    # -------------------------
+    async def close(self):
+        pass

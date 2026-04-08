@@ -1,60 +1,56 @@
-from typing import List
-from models.schemas import EmailObservation, EmailAction, StepResult
-
-class EmailTriageEnv:
-    def __init__(self, emails: List[dict], task_name: str = "hard", max_steps: int = 5):
-        self.emails = emails
-        self.task_name = task_name
-        self.max_steps = max_steps
-        self.step_idx = 0
-        self.current_email = None
-    async def reset(self) -> StepResult:
-        self.step_idx = 0
-        self.current_email = self.emails[self.step_idx % len(self.emails)]
-        obs = EmailObservation(**self.current_email)
-        return StepResult(
-            observation=obs,
-            reward=0.0,
-            done=False,
-            info={"task": self.task_name}
-        )
-    async def step(self, action: EmailAction) -> StepResult:
-        self.step_idx += 1
-        self.current_email = self.emails[self.step_idx % len(self.emails)]
-        gt_label = self.current_email["label"]
-        gt_priority = self.current_email["priority"]
-        gt_action = self.current_email["action"]
-        label_reward = 1.0 if action.label == gt_label else 0.0
-        priority_reward = 1.0 - abs(action.priority - gt_priority)
-        action_reward = 1.0 if action.action == gt_action else 0.0
-        if self.task_name == "easy":
-            reward = label_reward
-        elif self.task_name == "medium":
-            reward = 0.6 * label_reward + 0.4 * priority_reward
-        else:  
-            reward = (
-                0.4 * label_reward +
-                0.3 * priority_reward +
-                0.3 * action_reward
-            )
-        done = self.step_idx >= self.max_steps
-        obs = EmailObservation(**self.current_email)
-        return StepResult(
-            observation=obs,
-            reward=float(reward),
-            done=done,
-            info={
-                "task": self.task_name,
-                "label_reward": label_reward,
-                "priority_reward": priority_reward,
-                "action_reward": action_reward
-            }
-        )
-    async def state(self):
+import json
+import os
+import random
+class EmailEnv:
+    def __init__(self):
+        data_path = os.path.join("data", "emails.json")
+        with open(data_path, "r") as f:
+            self.emails = json.load(f)
+        self.task = "easy"
+        self.current_index = 0
+        self.active_emails = []
+    async def reset(self, task="easy"):
+        self.task = task
+        self.current_index = 0
+        if task == "easy":
+            self.active_emails = self.emails[:6]
+        elif task == "medium":
+            self.active_emails = self.emails[:12]
+        elif task == "hard":
+            self.active_emails = random.sample(self.emails, min(15, len(self.emails)))
+        else:
+            raise ValueError(f"Unknown task: {task}")
         return {
-            "step": self.step_idx,
-            "task": self.task_name,
-            "email": self.current_email
+            "observation": self._get_obs(),
+            "reward": 0.0,
+            "done": False,
+            "info": {"task": self.task}
         }
-    async def close(self):
-        pass
+    async def step(self, action):
+        email = self.active_emails[self.current_index]
+        reward = self._grade(email, action)
+        self.current_index += 1
+        done = self.current_index >= len(self.active_emails)
+        return {
+            "observation": None if done else self._get_obs(),
+            "reward": reward,
+            "done": done,
+            "info": {}
+        }
+    def _get_obs(self):
+        email = self.active_emails[self.current_index]
+        return {
+            "email_id": email.get("email_id"),
+            "subject": email.get("subject"),
+            "body": email.get("body"),
+            "sender": email.get("sender"),
+            "timestamp": email.get("timestamp")
+        }
+    def _grade(self, email, action):
+        correct_label = email.get("label")
+        predicted_label = (action or {}).get("label", "")
+        if predicted_label == correct_label:
+            return 1.0
+        if correct_label == "important" and predicted_label == "normal":
+            return 0.5
+        return 0.0

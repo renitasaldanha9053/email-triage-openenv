@@ -1,4 +1,3 @@
-import random
 class EmailTriageEnv:
     def __init__(self, emails):
         self.all_emails = emails
@@ -31,6 +30,8 @@ class EmailTriageEnv:
         email = self.current_email
         if hasattr(action, "model_dump"):
             action = action.model_dump()
+        elif not isinstance(action, dict):
+            action = {}
         reward = self._grade(email, action)
         self.index += 1
         done = self.index >= len(self.emails)
@@ -46,35 +47,31 @@ class EmailTriageEnv:
 
     def _grade(self, email, action):
         if self.task == "easy":
-            return self._grade_easy(email, action)
+            return self.grade_easy(email, action)
         elif self.task == "medium":
-            return self._grade_medium(email, action)
+            return self.grade_medium(email, action)
         elif self.task == "hard":
-            return self._grade_hard(email, action)
+            return self.grade_hard(email, action)
         return 0.0
 
-    def _grade_easy(self, email, action):
+    def grade_easy(self, email, action):
         return 1.0 if action.get("label") == email.get("label") else 0.0
 
-    def _grade_medium(self, email, action):
+    def grade_medium(self, email, action):
         if action.get("label") == email.get("label"):
             return 1.0
         if email.get("label") == "important" and action.get("action") in ["respond", "escalate"]:
             return 0.5
         return 0.0
 
-    def _grade_hard(self, email, action):
+    def grade_hard(self, email, action):
         score = 0.0
-
         if action.get("label") == email.get("label"):
             score += 0.5
-
         if action.get("action") == email.get("action"):
             score += 0.3
-
         if abs(action.get("priority", 0.5) - email.get("priority", 0.5)) < 0.2:
             score += 0.2
-
         return score
 
     async def close(self):

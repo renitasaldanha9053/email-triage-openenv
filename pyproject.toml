@@ -21,3 +21,6 @@ tasks = [
   { name = "medium", grader = "grade_medium" },
   { name = "hard", grader = "grade_hard" }
 ]
+
+[project.scripts]
+server = "server.app:main"

@@ -5,6 +5,8 @@ class EmailTriageEnv:
         self.emails = []
         self.index = 0
         self.current_email = None
+        self.task = "easy"
+
     def _select_task_emails(self, task):
         if task == "easy":
             return self.all_emails[:6]
@@ -12,31 +14,24 @@ class EmailTriageEnv:
             return self.all_emails[6:13]
         elif task == "hard":
             return self.all_emails[13:]
-        else:
-            return self.all_emails
+        return self.all_emails
+
     async def reset(self, task="easy"):
+        self.task = task
         self.emails = self._select_task_emails(task)
         self.index = 0
-        if not self.emails:
-            return {
-                "status": "error",
-                "message": f"No emails for task={task}"
-            }
         self.current_email = self.emails[self.index]
         return {
             "status": "ok",
             "task": task,
             "observation": self.current_email
         }
+
     async def step(self, action):
         email = self.current_email
         if hasattr(action, "model_dump"):
-            action_dict = action.model_dump()
-        elif isinstance(action, dict):
-            action_dict = action
-        else:
-            action_dict = {}
-        reward = self._grade(email, action_dict)
+            action = action.model_dump()
+        reward = self._grade(email, action)
         self.index += 1
         done = self.index >= len(self.emails)
         if not done:
@@ -48,17 +43,39 @@ class EmailTriageEnv:
             "done": done,
             "observation": self.current_email
         }
-    
+
     def _grade(self, email, action):
-        gt_label = email.get("label", "normal")
-        pred_label = action.get("label", "normal")
-        if pred_label == gt_label:
+        if self.task == "easy":
+            return self._grade_easy(email, action)
+        elif self.task == "medium":
+            return self._grade_medium(email, action)
+        elif self.task == "hard":
+            return self._grade_hard(email, action)
+        return 0.0
+
+    def _grade_easy(self, email, action):
+        return 1.0 if action.get("label") == email.get("label") else 0.0
+
+    def _grade_medium(self, email, action):
+        if action.get("label") == email.get("label"):
             return 1.0
-        if gt_label == "important" and action.get("action") in ["respond", "escalate"]:
-            return 0.5
-        if gt_label == "spam" and action.get("action") == "archive":
+        if email.get("label") == "important" and action.get("action") in ["respond", "escalate"]:
             return 0.5
         return 0.0
+
+    def _grade_hard(self, email, action):
+        score = 0.0
+
+        if action.get("label") == email.get("label"):
+            score += 0.5
+
+        if action.get("action") == email.get("action"):
+            score += 0.3
+
+        if abs(action.get("priority", 0.5) - email.get("priority", 0.5)) < 0.2:
+            score += 0.2
+
+        return score
 
     async def close(self):
         pass

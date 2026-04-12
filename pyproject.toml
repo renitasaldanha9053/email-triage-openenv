@@ -1,7 +1,7 @@
 [project]
 name = "email-triage-openenv"
 version = "0.1.0"
-description = "Email triage environment for OpenEnv"
+description = "Email triage environment"
 authors = [{ name = "Renita" }]
 requires-python = ">=3.10"
 
@@ -13,6 +13,9 @@ dependencies = [
     "openai"
 ]
 
+[project.scripts]
+server = "server.app:main"
+
 [tool.openenv]
 env_class = "server.env:EmailTriageEnv"
 
@@ -21,6 +24,3 @@ tasks = [
   { name = "medium", grader = "grade_medium" },
   { name = "hard", grader = "grade_hard" }
 ]
-
-[project.scripts]
-server = "server.app:main"

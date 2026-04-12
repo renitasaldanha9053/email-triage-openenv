@@ -1,5 +1,3 @@
-import random
-
 def grade_easy(email, action):
     return 0.9 if action.get("label") == email.get("label") else 0.1
 
@@ -26,26 +24,15 @@ class EmailTriageEnv:
     def __init__(self, emails=None):
         self.all_emails = emails or []
         self.task = "easy"
-        self.emails = []
         self.index = 0
         self.current_email = None
-    def _select_task_emails(self, task):
-        if task == "easy":
-            return self.all_emails[:6]
-        elif task == "medium":
-            return self.all_emails[6:13]
-        elif task == "hard":
-            return self.all_emails[13:]
-        return self.all_emails
     async def reset(self, task="easy"):
         self.task = task
-        self.emails = self._select_task_emails(task)
         self.index = 0
-        if not self.emails:
+        if not self.all_emails:
             return {"status": "error"}
-        self.current_email = self.emails[self.index]
+        self.current_email = self.all_emails[self.index]
         return {
-            "status": "ok",
             "task": task,
             "observation": self.current_email
         }
@@ -56,10 +43,10 @@ class EmailTriageEnv:
             action = action.model_dump()
         reward = self._grade(email, action)
         self.index += 1
-        done = self.index >= len(self.emails)
+        done = self.index >= len(self.all_emails)
 
         if not done:
-            self.current_email = self.emails[self.index]
+            self.current_email = self.all_emails[self.index]
         else:
             self.current_email = None
         return {

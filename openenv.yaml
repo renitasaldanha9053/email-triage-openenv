@@ -4,9 +4,11 @@ env:
   class: server.env:EmailTriageEnv
 
 tasks:
-  easy:
-    grader: grade_easy
-  medium:
-    grader: grade_medium
-  hard:
-    grader: grade_hard
+  - name: easy
+    grader: server.env:grade_easy
+
+  - name: medium
+    grader: server.env:grade_medium
+
+  - name: hard
+    grader: server.env:grade_hard

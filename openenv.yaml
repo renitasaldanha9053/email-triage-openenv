@@ -1,27 +1,12 @@
 id: email-triage-openenv
-version: 1.0.0
 
-observation_space:
-  type: object
-
-action_space:
-  label: [spam, important, normal]
-  priority: float [0,1]
-  action: [archive, respond, escalate]
+env:
+  class: server.env:EmailTriageEnv
 
 tasks:
-  - name: easy
-    description: Basic email classification
-    grader: true
-
-  - name: medium
-    description: Intermediate email classification
-    grader: true
-
-  - name: hard
-    description: Complex email classification
-    grader: true
-
-reward:
-  type: dense
-  range: [0, 1]
+  easy:
+    grader: grade_easy
+  medium:
+    grader: grade_medium
+  hard:
+    grader: grade_hard

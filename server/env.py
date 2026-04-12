@@ -57,7 +57,9 @@ class EmailTriageEnv:
         self.task = task
         self.index = 0
         self.current_grader = TASKS[task].grader
+
         self.current_email = self.emails[0] if self.emails else None
+
         return {
             "task": task,
             "observation": self.current_email
@@ -66,11 +68,15 @@ class EmailTriageEnv:
     async def step(self, action):
         if hasattr(action, "model_dump"):
             action = action.model_dump()
+
         reward = self.current_grader(self.current_email, action)
+
         self.index += 1
         done = self.index >= len(self.emails)
+
         if not done:
             self.current_email = self.emails[self.index]
+
         return {
             "reward": reward,
             "done": done,

@@ -1,37 +1,54 @@
+def clamp(score):
+    if score <= 0:
+        return 0.05
+    if score >= 1:
+        return 0.95
+    return score
+
+
 def grade_easy(email, action):
-    return 0.9 if action.get("label") == email.get("label") else 0.1
-
-
-def grade_medium(email, action):
     if action.get("label") == email.get("label"):
-        return 0.85
-    if email.get("label") == "important" and action.get("action") in ["respond", "escalate"]:
-        return 0.6
+        return 0.9
     return 0.2
 
 
-def grade_hard(email, action):
-    score = 0.1
+def grade_medium(email, action):
+    score = 0.2
     if action.get("label") == email.get("label"):
         score += 0.4
+    if action.get("action") == email.get("action"):
+        score += 0.2
+    return clamp(score)
+
+
+def grade_hard(email, action):
+    score = 0.2
+    if action.get("label") == email.get("label"):
+        score += 0.3
     if action.get("action") == email.get("action"):
         score += 0.3
     if abs(action.get("priority", 0.5) - email.get("priority", 0.5)) < 0.2:
         score += 0.1
-    return min(score, 0.95)
+    return clamp(score)
+
+
+def grade_bonus(email, action):
+    return 0.5
+
 
 class EmailTriageEnv:
     def __init__(self, emails=None):
-        self.all_emails = emails or []
-        self.task = "easy"
+        self.emails = emails or []
         self.index = 0
+        self.task = "easy"
         self.current_email = None
+
     async def reset(self, task="easy"):
         self.task = task
         self.index = 0
-        if not self.all_emails:
+        if not self.emails:
             return {"status": "error"}
-        self.current_email = self.all_emails[self.index]
+        self.current_email = self.emails[self.index]
         return {
             "task": task,
             "observation": self.current_email
@@ -43,10 +60,9 @@ class EmailTriageEnv:
             action = action.model_dump()
         reward = self._grade(email, action)
         self.index += 1
-        done = self.index >= len(self.all_emails)
-
+        done = self.index >= len(self.emails)
         if not done:
-            self.current_email = self.all_emails[self.index]
+            self.current_email = self.emails[self.index]
         else:
             self.current_email = None
         return {
@@ -62,7 +78,9 @@ class EmailTriageEnv:
             return grade_medium(email, action)
         elif self.task == "hard":
             return grade_hard(email, action)
-        return 0.1
+        elif self.task == "bonus":
+            return grade_bonus(email, action)
+        return 0.5
 
     async def close(self):
         pass

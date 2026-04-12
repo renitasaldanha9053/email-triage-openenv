@@ -5,10 +5,13 @@ env:
 
 tasks:
   - name: easy
-    grader: server.env:grade_easy
+    grader: server.env.grade_easy
 
   - name: medium
-    grader: server.env:grade_medium
+    grader: server.env.grade_medium
 
   - name: hard
-    grader: server.env:grade_hard
+    grader: server.env.grade_hard
+
+  - name: bonus
+    grader: server.env.grade_bonus

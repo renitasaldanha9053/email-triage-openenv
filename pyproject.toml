@@ -13,6 +13,7 @@ dependencies = [
 
 [project.scripts]
 server = "server.app:main"
+debug = "server.app:main"
 
 [tool.openenv]
 env_class = "server.env:EmailTriageEnv"

@@ -1,21 +1,17 @@
-def clamp(score):
-    if score <= 0:
-        return 0.05
-    if score >= 1:
-        return 0.95
-    return score
+from dataclasses import dataclass
+
+def clamp(x):
+    return max(0.05, min(0.95, x))
 
 
 def grade_easy(email, action):
-    if action.get("label") == email.get("label"):
-        return 0.9
-    return 0.2
+    return clamp(0.9 if action.get("label") == email.get("label") else 0.2)
 
 
 def grade_medium(email, action):
     score = 0.2
     if action.get("label") == email.get("label"):
-        score += 0.4
+        score += 0.3
     if action.get("action") == email.get("action"):
         score += 0.2
     return clamp(score)
@@ -35,6 +31,19 @@ def grade_hard(email, action):
 def grade_bonus(email, action):
     return 0.5
 
+@dataclass
+class Task:
+    name: str
+    grader: callable
+
+
+TASKS = {
+    "easy": Task("easy", grade_easy),
+    "medium": Task("medium", grade_medium),
+    "hard": Task("hard", grade_hard),
+    "bonus": Task("bonus", grade_bonus),
+}
+
 
 class EmailTriageEnv:
     def __init__(self, emails=None):
@@ -42,45 +51,31 @@ class EmailTriageEnv:
         self.index = 0
         self.task = "easy"
         self.current_email = None
+        self.current_grader = TASKS["easy"].grader
 
     async def reset(self, task="easy"):
         self.task = task
         self.index = 0
-        if not self.emails:
-            return {"status": "error"}
-        self.current_email = self.emails[self.index]
+        self.current_grader = TASKS[task].grader
+        self.current_email = self.emails[0] if self.emails else None
         return {
             "task": task,
             "observation": self.current_email
         }
 
     async def step(self, action):
-        email = self.current_email
         if hasattr(action, "model_dump"):
             action = action.model_dump()
-        reward = self._grade(email, action)
+        reward = self.current_grader(self.current_email, action)
         self.index += 1
         done = self.index >= len(self.emails)
         if not done:
             self.current_email = self.emails[self.index]
-        else:
-            self.current_email = None
         return {
             "reward": reward,
             "done": done,
             "observation": self.current_email
         }
-
-    def _grade(self, email, action):
-        if self.task == "easy":
-            return grade_easy(email, action)
-        elif self.task == "medium":
-            return grade_medium(email, action)
-        elif self.task == "hard":
-            return grade_hard(email, action)
-        elif self.task == "bonus":
-            return grade_bonus(email, action)
-        return 0.5
 
     async def close(self):
         pass

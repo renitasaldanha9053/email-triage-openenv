@@ -1,10 +1,27 @@
 FROM python:3.10
 
+# Create non-root user (HF best practice)
+RUN useradd -m -u 1000 user
+USER user
+
+# Set working directory
 WORKDIR /app
 
-COPY . /app
+# Ensure local bin is in PATH
+ENV PATH="/home/user/.local/bin:$PATH"
 
-RUN pip install --no-cache-dir --upgrade pip
-RUN pip install --no-cache-dir -r requirements.txt
+# Copy only requirements first (better caching)
+COPY --chown=user requirements.txt requirements.txt
 
-CMD ["uvicorn", "server.app:app", "--host", "0.0.0.0", "--port", "7860"]
+# Install dependencies
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -r requirements.txt
+
+# Now copy full project (INCLUDING pyproject.toml)
+COPY --chown=user . /app
+
+# Expose port (optional but good practice)
+EXPOSE 7860
+
+# Start via python entrypoint (IMPORTANT for validator)
+CMD ["python", "-m", "server.app"]
